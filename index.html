@@ -1,826 +1,474 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ApexAi</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0b0f19" />
-  <meta name="description" content="ApexAi — دستیار چت، تحلیل کد و بررسی عکس با خروجی کاملاً متنی" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #080c14;
-      --panel: #0f1624;
-      --surface: #151f33;
-      --surface-2: #1c2942;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #eef2ff;
+      --bg: #070b14;
+      --panel: #0d1424;
+      --panel-2: #121c33;
+      --border: rgba(56, 189, 248, 0.16);
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #6366f1;
-      --user-bg: linear-gradient(135deg, #2563eb, #4f46e5);
-      --code-bg: #060911;
-      --danger: #f87171;
-      --ok: #34d399;
+      --danger: #f43f5e;
+      --ok: #22c55e;
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      height: 100%;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.16), transparent 42%),
-        var(--bg);
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top left, #0f1c3f 0%, var(--bg) 50%);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Vazirmatn", "Segoe UI", Roboto, sans-serif;
-    }
-
-    .shell {
-      display: grid;
-      grid-template-columns: 270px 1fr;
       height: 100dvh;
-      max-width: 1240px;
-      margin: 0 auto;
+      overflow: hidden;
+      display: flex;
     }
 
     /* Sidebar */
-    aside {
+    .sidebar {
+      width: 270px;
+      background: rgba(13, 20, 36, 0.92);
       border-left: 1px solid var(--border);
-      background: rgba(15, 22, 36, 0.88);
-      backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
-      padding: 14px;
-      gap: 10px;
+      padding: 16px;
+      gap: 12px;
+      transition: transform 0.25s ease;
       z-index: 30;
     }
-
-    .side-top {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 11px;
-      padding: 9px 12px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn:hover { background: var(--surface-2); }
-
-    .btn-primary {
-      flex: 1;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .thread-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .thread-item {
+    .brand {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      cursor: pointer;
-      text-align: right;
-      font-size: 13px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+    .btn-new {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(99,102,241,0.18));
+      color: var(--text); font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-new:hover { border-color: var(--accent); transform: translateY(-1px); }
 
-    .thread-item.active {
-      background: var(--surface);
+    .threads-title { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .threads-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    }
+    .thread-item {
+      padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 0.88rem;
+      color: var(--muted); border: 1px solid transparent; display: flex; justify-content: space-between; align-items: center;
+    }
+    .thread-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .thread-item.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .thread-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px; }
+    .thread-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; }
+    .thread-del:hover { color: var(--danger); }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.78rem; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-left: 6px; }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+    .topbar {
+      height: 60px; padding: 0 16px; border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .menu-btn {
+      display: none; background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); padding: 7px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .topbar-title { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-clear {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 10px; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn-clear:hover { color: var(--danger); border-color: rgba(244,63,94,0.45); }
+
+    /* Chat */
+    .chat-area {
+      flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .empty-state {
+      margin: auto; text-align: center; max-width: 420px; color: var(--muted);
+    }
+    .empty-state h2 { color: var(--text); font-size: 1.4rem; margin-bottom: 8px; }
+    .msg {
+      max-width: min(82%, 720px); padding: 12px 16px; border-radius: var(--radius);
+      line-height: 1.75; font-size: 0.94rem; white-space: pre-wrap; word-wrap: break-word;
+      border: 1px solid transparent;
+    }
+    .msg.user {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.28));
+      border-color: rgba(56,189,248,0.3);
+    }
+    .msg.ai {
+      align-self: flex-end;
+      background: var(--panel);
       border-color: var(--border);
     }
-
-    .thread-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
+    .msg img {
+      max-width: 220px; border-radius: 10px; margin-bottom: 8px; display: block; border: 1px solid var(--border);
     }
 
-    .thread-del {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 13px;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .thread-del:hover { color: var(--danger); background: rgba(248, 113, 113, 0.12); }
-
-    .side-foot {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .side-foot a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    /* Main Chat */
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      min-width: 0;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(8, 12, 20, 0.8);
-      backdrop-filter: blur(14px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    .brand-title { font-size: 16px; font-weight: 700; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .head-actions { display: flex; align-items: center; gap: 8px; }
-
-    .menu-btn { display: none; }
-
-    .net-pill {
-      font-size: 11.5px;
-      padding: 5px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--ok);
-      background: rgba(52, 211, 153, 0.08);
-    }
-
-    .net-pill.offline {
-      color: var(--danger);
-      background: rgba(248, 113, 113, 0.12);
-    }
-
-    main#chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .empty {
-      margin: auto;
-      max-width: 480px;
-      text-align: center;
-      padding: 26px 20px;
-      border-radius: 18px;
-      border: 1px dashed var(--border);
-      background: rgba(15, 22, 36, 0.65);
-    }
-
-    .empty h2 { margin: 0 0 8px; font-size: 18px; }
-    .empty p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-
-    .msg { display: flex; flex-direction: column; gap: 5px; max-width: 88%; }
-    .msg.user { align-self: flex-start; }
-    .msg.ai { align-self: flex-end; width: 100%; max-width: 96%; }
-
-    .bubble {
-      padding: 12px 15px;
-      border-radius: 16px;
-      font-size: 14.5px;
-      line-height: 1.78;
-      border: 1px solid var(--border);
-      word-break: break-word;
-    }
-
-    .msg.user .bubble { background: var(--user-bg); color: #fff; border: none; border-top-right-radius: 4px; }
-    .msg.ai .bubble { background: var(--panel); border-top-left-radius: 4px; }
-
-    .msg-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); padding: 0 4px; }
-    .mini-act { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; padding: 0; }
-    .mini-act:hover { color: var(--text); }
-
-    .user-thumb { max-width: 240px; max-height: 200px; border-radius: 12px; margin-top: 8px; display: block; border: 1px solid rgba(255,255,255,0.22); }
-
-    .code-card {
-      margin: 10px 0;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--code-bg);
-      direction: ltr;
-      text-align: left;
-    }
-
-    .code-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      font-size: 12px;
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    .copy-btn {
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--text);
-      border: none;
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-
-    pre { margin: 0; padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.55; }
-    code.inline-code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 0.9em; direction: ltr; unicode-bidi: isolate; }
-
+    /* Composer */
     .composer-wrap {
-      border-top: 1px solid var(--border);
-      background: rgba(8, 12, 20, 0.92);
-      backdrop-filter: blur(14px);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      padding: 12px 16px 16px; border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(12px);
     }
-
-    .attachment {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
+    .img-preview {
+      display: none; align-items: center; gap: 10px; margin-bottom: 8px;
+      background: var(--panel-2); padding: 6px 10px; border-radius: 10px; width: fit-content;
     }
-
-    .attachment.active { display: flex; }
-    .attachment-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .attachment-left img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
-    .attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
+    .img-preview img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; }
     .composer {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px 10px;
+      display: flex; align-items: flex-end; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 8px;
     }
-
-    textarea#msg {
-      flex: 1;
-      resize: none;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14.5px;
-      line-height: 1.5;
-      max-height: 150px;
-      min-height: 24px;
-      padding: 4px;
+    .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.12); }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
     }
-
-    .icon-btn, .send-btn {
-      height: 38px;
-      border-radius: 11px;
-      border: none;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
+    textarea {
+      flex: 1; background: transparent; border: none; color: var(--text); resize: none;
+      font-size: 0.94rem; line-height: 1.5; max-height: 130px; padding: 8px 6px; outline: none;
+    }
+    .btn-send {
+      height: 40px; padding: 0 18px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 700;
       flex-shrink: 0;
-      font-weight: 600;
     }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .icon-btn { width: 38px; background: var(--surface); color: var(--text); font-size: 17px; }
-    .send-btn { padding: 0 16px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-size: 13.5px; }
-    .send-btn.stop { background: #dc2626; }
-
-    .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 25; }
-
-    @media (max-width: 820px) {
-      .shell { grid-template-columns: 1fr; }
-      aside {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        right: 0;
-        width: 270px;
-        transform: translateX(100%);
-        transition: transform 0.2s ease;
-      }
-      aside.open { transform: translateX(0); }
-      .backdrop.open { display: block; }
-      .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+    /* Mobile */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 20; }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; top: 0; bottom: 0; right: 0; transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.show { display: block; }
+      .menu-btn { display: inline-flex; }
+      .msg { max-width: 92%; }
     }
   </style>
 </head>
 <body>
-  <div id="backdrop" class="backdrop"></div>
-  <div class="shell">
-    <aside id="sidebar">
-      <div class="side-top">
-        <button id="newChatBtn" class="btn btn-primary" type="button">+ گفت‌وگوی جدید</button>
-      </div>
-      <div id="threadList" class="thread-list"></div>
-      <div class="side-foot">
-        <button id="installBtn" class="btn" type="button" style="display:none">نصب اپ ApexAi</button>
-        <div>حریم خصوصی: عکس‌ها فقط برای تحلیل به API ارسال می‌شوند و خروجی همیشه متنی است.</div>
-        <a href="#privacy" id="privacyLink">یادداشت حریم خصوصی</a>
-      </div>
-    </aside>
+  <div class="overlay" id="overlay"></div>
 
-    <div class="app">
-      <header>
-        <div class="brand">
-          <button id="menuBtn" class="btn menu-btn" type="button" aria-label="منو">☰</button>
-          <div class="logo">A</div>
-          <div style="min-width:0">
-            <div class="brand-title">ApexAi</div>
-            <div class="brand-sub">چت و کد • ورودی عکس • خروجی فقط متنی</div>
-          </div>
-        </div>
-        <div class="head-actions">
-          <span id="netPill" class="net-pill">آنلاین</span>
-          <button id="clearBtn" class="btn" type="button">پاک کردن</button>
-        </div>
-      </header>
-
-      <main id="chat"></main>
-
-      <div class="composer-wrap">
-        <div id="attachment" class="attachment">
-          <div class="attachment-left">
-            <img id="thumb" alt="پیش‌نمایش" />
-            <span id="fileName" class="attachment-name"></span>
-          </div>
-          <button id="removeFile" class="btn" type="button" style="color:var(--danger)">حذف</button>
-        </div>
-
-        <div class="composer">
-          <button id="pickImg" class="icon-btn" type="button" title="ارسال عکس">📷</button>
-          <input id="imgInput" type="file" accept="image/*" hidden />
-          <textarea id="msg" rows="1" placeholder="پیام، خطا یا سوال کد بنویس..."></textarea>
-          <button id="sendBtn" class="send-btn" type="button">ارسال</button>
-        </div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-badge">A</div>
+        <span>ApexAi</span>
       </div>
     </div>
-  </div>
+    <button class="btn-new" id="newChatBtn">＋ گفتگوی جدید</button>
+    <div class="threads-title">گفتگوهای اخیر</div>
+    <div class="threads-list" id="threadsList"></div>
+    <div class="sidebar-footer">
+      <span><span class="status-dot"></span>آنلاین</span>
+      <span>Apex Studio</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="topbar-title" id="chatTitle">گفتگوی جدید</div>
+      <button class="btn-clear" id="clearChatBtn">پاک کردن</button>
+    </header>
+
+    <section class="chat-area" id="chatArea"></section>
+
+    <footer class="composer-wrap">
+      <div class="img-preview" id="imgPreview">
+        <img id="previewImg" src="" alt="" />
+        <span style="font-size:0.8rem;color:var(--muted)" id="previewName"></span>
+        <button class="thread-del" id="removeImgBtn">✕</button>
+      </div>
+      <div class="composer">
+        <input type="file" id="imageInput" accept="image/*" hidden />
+        <button class="icon-btn" id="attachBtn" title="ارسال عکس (حداکثر ۳ مگابایت)">📷</button>
+        <textarea id="promptInput" rows="1" placeholder="پیام، خطا یا سوال کد بنویس..."></textarea>
+        <button class="btn-send" id="sendBtn">ارسال</button>
+      </div>
+    </footer>
+  </main>
 
   <script>
-    const WORKER_URL = "https://shiny-silence-9aaf.solowayiq.workers.dev";
-    const STORAGE_KEY = "apexai_threads_v1";
+    // آدرس Worker خودت (یا ai.irapexstudio.ir) را اینجا بگذار:
+    const WORKER_URL = "https://ai.irapexstudio.ir";
+    const STORAGE_KEY = "apexai_modern_v1";
+    const MAX_IMG_BYTES = 3 * 1024 * 1024; // 3 MB
+
+    let state = loadState();
+    let selectedImage = null; // { base64, mimeType, name, dataUrl }
 
     const els = {
       sidebar: document.getElementById("sidebar"),
-      backdrop: document.getElementById("backdrop"),
+      overlay: document.getElementById("overlay"),
       menuBtn: document.getElementById("menuBtn"),
       newChatBtn: document.getElementById("newChatBtn"),
-      threadList: document.getElementById("threadList"),
-      installBtn: document.getElementById("installBtn"),
-      privacyLink: document.getElementById("privacyLink"),
-      netPill: document.getElementById("netPill"),
-      clearBtn: document.getElementById("clearBtn"),
-      chat: document.getElementById("chat"),
-      attachment: document.getElementById("attachment"),
-      thumb: document.getElementById("thumb"),
-      fileName: document.getElementById("fileName"),
-      removeFile: document.getElementById("removeFile"),
-      pickImg: document.getElementById("pickImg"),
-      imgInput: document.getElementById("imgInput"),
-      msg: document.getElementById("msg"),
+      threadsList: document.getElementById("threadsList"),
+      chatTitle: document.getElementById("chatTitle"),
+      clearChatBtn: document.getElementById("clearChatBtn"),
+      chatArea: document.getElementById("chatArea"),
+      promptInput: document.getElementById("promptInput"),
       sendBtn: document.getElementById("sendBtn"),
+      attachBtn: document.getElementById("attachBtn"),
+      imageInput: document.getElementById("imageInput"),
+      imgPreview: document.getElementById("imgPreview"),
+      previewImg: document.getElementById("previewImg"),
+      previewName: document.getElementById("previewName"),
+      removeImgBtn: document.getElementById("removeImgBtn"),
     };
-
-    let state = loadState();
-    let pendingImage = null; // { base64, mimeType, dataUrl, name }
-    let activeController = null;
-    let deferredPrompt = null;
-
-    function createThread(title = "گفت‌وگوی جدید") {
-      return {
-        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title,
-        messages: [], // { role: 'user'|'ai', text, imageDataUrl?, isError? }
-        history: [],  // Gemini turns (text only to keep quota/speed clean)
-      };
-    }
 
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw?.threads?.length) return raw;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
       } catch {}
-      const t = createThread("شروع با ApexAi");
-      return { activeId: t.id, threads: [t] };
+      return { threads: [], activeId: null };
     }
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function activeThread() {
-      return state.threads.find(t => t.id === state.activeId) || state.threads[0];
+    function getActiveThread() {
+      let t = state.threads.find(x => x.id === state.activeId);
+      if (!t) {
+        t = { id: "t_" + Date.now(), title: "گفتگوی جدید", messages: [], memorySummary: "" };
+        state.threads.unshift(t);
+        state.activeId = t.id;
+        saveState();
+      }
+      return t;
     }
 
-    function esc(s = "") {
-      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    function buildLocalSummary(messages) {
+      return messages
+        .slice(-8)
+        .map(m => `${m.role === "user" ? "کاربر" : "ApexAi"}: ${String(m.text || "").replace(/\s+/g, " ").trim()}`)
+        .join(" | ")
+        .slice(-700);
     }
 
-    function stripImages(text = "") {
-      return text
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-        .replace(/https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?/gi, "")
-        .trim();
-    }
-
-    function renderAiHtml(rawText = "") {
-      const clean = stripImages(rawText);
-      const chunks = clean.split(/(```[\s\S]*?```)/g);
-      return chunks.map(part => {
-        if (part.startsWith("```") && part.endsWith("```")) {
-          const inner = part.slice(3, -3);
-          const nl = inner.indexOf("\n");
-          const lang = nl > -1 ? inner.slice(0, nl).trim() || "code" : "code";
-          const code = nl > -1 ? inner.slice(nl + 1) : inner;
-          return `<div class="code-card"><div class="code-head"><span>${esc(lang)}</span><button class="copy-btn" type="button" data-copy="1">کپی</button></div><pre><code>${esc(code)}</code></pre></div>`;
-        }
-        const inline = esc(part).replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
-        return `<div style="white-space:pre-wrap">${inline}</div>`;
-      }).join("");
-    }
-
-    function renderSidebar() {
-      els.threadList.innerHTML = "";
-      for (const t of state.threads) {
-        const row = document.createElement("div");
-        row.className = "thread-item" + (t.id === state.activeId ? " active" : "");
-        row.innerHTML = `<span class="thread-title">${esc(t.title)}</span><button class="thread-del" type="button" title="حذف">✕</button>`;
-        row.addEventListener("click", (e) => {
-          if (e.target.closest(".thread-del")) {
-            state.threads = state.threads.filter(x => x.id !== t.id);
-            if (!state.threads.length) {
-              const fresh = createThread();
-              state.threads = [fresh];
-              state.activeId = fresh.id;
-            } else if (state.activeId === t.id) {
-              state.activeId = state.threads[0].id;
-            }
-            saveState();
-            renderAll();
-            return;
-          }
+    function renderThreads() {
+      els.threadsList.innerHTML = "";
+      state.threads.forEach(t => {
+        const item = document.createElement("div");
+        item.className = "thread-item" + (t.id === state.activeId ? " active" : "");
+        item.innerHTML = `<span class="thread-name">${escapeHtml(t.title)}</span>`;
+        const del = document.createElement("button");
+        del.className = "thread-del";
+        del.textContent = "🗑";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          state.threads = state.threads.filter(x => x.id !== t.id);
+          if (state.activeId === t.id) state.activeId = state.threads[0]?.id || null;
+          saveState();
+          render();
+        };
+        item.appendChild(del);
+        item.onclick = () => {
           state.activeId = t.id;
           saveState();
-          renderAll();
           closeSidebar();
-        });
-        els.threadList.appendChild(row);
-      }
+          render();
+        };
+        els.threadsList.appendChild(item);
+      });
     }
 
     function renderChat() {
-      const t = activeThread();
-      els.chat.innerHTML = "";
+      const thread = getActiveThread();
+      els.chatTitle.textContent = thread.title;
+      els.chatArea.innerHTML = "";
 
-      if (!t.messages.length) {
-        const box = document.createElement("div");
-        box.className = "empty";
-        box.innerHTML = `
-          <h2>ApexAi آماده است</h2>
-          <p>سوال کد بپرس، پیام خطا بفرست یا عکس اسکرین‌شات آپلود کن. خروجی همیشه فقط متن و کد تمیز است.</p>
-          <div class="chips">
-            <button class="chip" type="button" data-prompt="یک تابع بهینه برای دیباگ خطای CORS در جاوااسکریپت بنویس">دیباگ CORS</button>
-            <button class="chip" type="button" data-prompt="ساختار یک اسکریپت تمیز برای کنترل بازیکن در یونیتی بده">اسکریپت یونیتی</button>
-            <button class="chip" type="button" data-prompt="چطور یک API را با Cloudflare Worker امن کنم؟">امنیت Worker</button>
-          </div>
-        `;
-        box.querySelectorAll(".chip").forEach(btn => {
-          btn.addEventListener("click", () => {
-            els.msg.value = btn.dataset.prompt;
-            sendMessage();
-          });
-        });
-        els.chat.appendChild(box);
+      if (!thread.messages.length) {
+        els.chatArea.innerHTML = `
+          <div class="empty-state">
+            <h2>سلام کاکو، ApexAi آماده است</h2>
+            <p>سوال کد، متن یا عکس (تا ۳ مگابایت) بفرست تا شروع کنیم.</p>
+          </div>`;
         return;
       }
 
-      t.messages.forEach((m, idx) => {
-        const wrap = document.createElement("div");
-        wrap.className = "msg " + m.role;
-        const imgTag = m.imageDataUrl ? `<img class="user-thumb" src="${m.imageDataUrl}" alt="تصویر ارسالی" />` : "";
-        const bodyHtml = m.role === "user"
-          ? `${m.text ? `<div style="white-space:pre-wrap">${esc(m.text)}</div>` : ""}${imgTag}`
-          : (m.isError ? `<div style="color:var(--danger)">${esc(m.text)}</div>` : renderAiHtml(m.text));
-
-        const retryBtn = (m.role === "ai" && idx === t.messages.length - 1 && !activeController)
-          ? `<button class="mini-act" type="button" data-retry="1">تلاش مجدد</button>`
-          : "";
-
-        wrap.innerHTML = `
-          <div class="bubble">${bodyHtml}</div>
-          <div class="msg-meta"><span>${m.role === "user" ? "شما" : "ApexAi"}</span>${retryBtn}</div>
-        `;
-        els.chat.appendChild(wrap);
+      thread.messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "msg " + (m.role === "user" ? "user" : "ai");
+        if (m.imageDataUrl) {
+          const img = document.createElement("img");
+          img.src = m.imageDataUrl;
+          div.appendChild(img);
+        }
+        const span = document.createElement("span");
+        span.textContent = m.text;
+        div.appendChild(span);
+        els.chatArea.appendChild(div);
       });
-      els.chat.scrollTop = els.chat.scrollHeight;
+      els.chatArea.scrollTop = els.chatArea.scrollHeight;
     }
 
-    function renderAll() {
-      renderSidebar();
+    function render() {
+      renderThreads();
       renderChat();
     }
 
-    function openSidebar() {
-      els.sidebar.classList.add("open");
-      els.backdrop.classList.add("open");
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
     function closeSidebar() {
       els.sidebar.classList.remove("open");
-      els.backdrop.classList.remove("open");
+      els.overlay.classList.remove("show");
     }
 
-    function updateNetStatus() {
-      const online = navigator.onLine;
-      els.netPill.textContent = online ? "آنلاین" : "آفلاین";
-      els.netPill.classList.toggle("offline", !online);
-    }
+    async function sendMessage() {
+      const text = els.promptInput.value.trim();
+      if (!text && !selectedImage) return;
 
-    async function compressImage(file, maxSide = 1280, quality = 0.82) {
-      const dataUrl = await new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(r.result);
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
-      const img = await new Promise((res, rej) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = rej;
-        im.src = dataUrl;
-      });
-      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const outUrl = canvas.toDataURL("image/jpeg", quality);
-      return { base64: outUrl.split(",")[1], mimeType: "image/jpeg", dataUrl: outUrl, name: file.name };
-    }
-
-    function clearAttachment() {
-      pendingImage = null;
-      els.imgInput.value = "";
-      els.thumb.src = "";
-      els.fileName.textContent = "";
-      els.attachment.classList.remove("active");
-    }
-
-    async function runRequest(t, promptText, imgPayload) {
-      if (!navigator.onLine) {
-        t.messages.push({ role: "ai", text: "[خطا: اتصال اینترنت برقرار نیست]", isError: true });
-        saveState();
-        renderChat();
-        return;
+      const thread = getActiveThread();
+      if (!thread.messages.length && text) {
+        thread.title = text.slice(0, 28) + (text.length > 28 ? "..." : "");
       }
 
-      const aiMsg = { role: "ai", text: "در حال پردازش...", isError: false };
-      t.messages.push(aiMsg);
-      renderChat();
+      const userMsg = {
+        role: "user",
+        text: text || "این عکس را بررسی کن",
+        imageDataUrl: selectedImage?.dataUrl || null
+      };
+      thread.messages.push(userMsg);
+      const pendingImg = selectedImage;
 
-      activeController = new AbortController();
-      els.sendBtn.textContent = "توقف";
-      els.sendBtn.classList.add("stop");
+      els.promptInput.value = "";
+      els.promptInput.style.height = "auto";
+      clearImage();
+      els.sendBtn.disabled = true;
+
+      const loadingMsg = { role: "ai", text: "در حال پردازش..." };
+      thread.messages.push(loadingMsg);
+      render();
 
       try {
-        const body = {
-          message: promptText,
-          history: (t.history || []).slice(-10),
+        const payload = {
+          prompt: userMsg.text,
+          memorySummary: thread.memorySummary || "",
+          history: thread.messages.slice(-7, -1).map(m => ({ role: m.role, text: m.text })),
+          image: pendingImg ? { base64: pendingImg.base64, mimeType: pendingImg.mimeType } : null
         };
-        if (imgPayload?.base64) {
-          body.imageBase64 = imgPayload.base64;
-          body.mimeType = imgPayload.mimeType;
-        }
 
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-          signal: activeController.signal,
+          body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        const reply = stripImages(data?.reply || "");
 
-        if (!res.ok || !reply) {
-          aiMsg.text = "[خطا: پاسخ معتبری از سرور دریافت نشد]";
-          aiMsg.isError = true;
-        } else {
-          aiMsg.text = reply;
-          aiMsg.isError = reply.startsWith("[خطا");
-          if (!aiMsg.isError) {
-            t.history.push({ role: "user", parts: [{ text: promptText || "[عکس]" }] });
-            t.history.push({ role: "model", parts: [{ text: reply }] });
-          }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `خطای سرور (${res.status})`);
         }
+
+        loadingMsg.text = data.reply || data.text || "پاسخی دریافت نشد.";
+        thread.memorySummary = buildLocalSummary(thread.messages);
       } catch (err) {
-        aiMsg.text = err.name === "AbortError" ? "[درخواست لغو شد]" : `[خطای اتصال: ${err.message}]`;
-        aiMsg.isError = true;
+        loadingMsg.text = "خطا در اتصال: " + err.message;
       } finally {
-        activeController = null;
-        els.sendBtn.textContent = "ارسال";
-        els.sendBtn.classList.remove("stop");
+        els.sendBtn.disabled = false;
         saveState();
-        renderChat();
+        render();
       }
     }
 
-    async function sendMessage() {
-      if (activeController) {
-        activeController.abort();
-        return;
-      }
-      const text = els.msg.value.trim();
-      const img = pendingImage;
-      if (!text && !img) return;
-
-      const t = activeThread();
-      if (!t.messages.length) {
-        t.title = (text || "تحلیل عکس").slice(0, 28);
-      }
-
-      t.messages.push({ role: "user", text, imageDataUrl: img?.dataUrl || "" });
-      els.msg.value = "";
-      els.msg.style.height = "auto";
-      clearAttachment();
-      saveState();
-      renderSidebar();
-
-      await runRequest(t, text, img);
+    function clearImage() {
+      selectedImage = null;
+      els.imageInput.value = "";
+      els.imgPreview.style.display = "none";
     }
 
     // Events
-    els.menuBtn.addEventListener("click", openSidebar);
-    els.backdrop.addEventListener("click", closeSidebar);
-    els.newChatBtn.addEventListener("click", () => {
-      const t = createThread();
+    els.menuBtn.onclick = () => {
+      els.sidebar.classList.add("open");
+      els.overlay.classList.add("show");
+    };
+    els.overlay.onclick = closeSidebar;
+    els.newChatBtn.onclick = () => {
+      const t = { id: "t_" + Date.now(), title: "گفتگوی جدید", messages: [], memorySummary: "" };
       state.threads.unshift(t);
       state.activeId = t.id;
       saveState();
-      renderAll();
       closeSidebar();
-    });
-
-    els.clearBtn.addEventListener("click", () => {
-      const t = activeThread();
-      t.messages = [];
-      t.history = [];
+      render();
+    };
+    els.clearChatBtn.onclick = () => {
+      const thread = getActiveThread();
+      thread.messages = [];
+      thread.memorySummary = "";
+      thread.title = "گفتگوی جدید";
       saveState();
-      renderChat();
-    });
-
-    els.privacyLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      alert("ApexAi تاریخچه را محلی ذخیره می‌کند و متن/عکس را فقط برای تولید پاسخ متنی به Worker و Gemini API می‌فرستد.");
-    });
-
-    els.pickImg.addEventListener("click", () => els.imgInput.click());
-    els.imgInput.addEventListener("change", async () => {
-      const file = els.imgInput.files?.[0];
+      render();
+    };
+    els.attachBtn.onclick = () => els.imageInput.click();
+    els.removeImgBtn.onclick = clearImage;
+    els.imageInput.onchange = (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
-      if (file.size > 10 * 1024 * 1024) {
-        alert("حجم عکس باید کمتر از ۱۰ مگابایت باشد.");
-        els.imgInput.value = "";
+      if (file.size > MAX_IMG_BYTES) {
+        alert("حجم عکس نباید بیشتر از ۳ مگابایت باشد.");
         return;
       }
-      pendingImage = await compressImage(file);
-      els.thumb.src = pendingImage.dataUrl;
-      els.fileName.textContent = pendingImage.name;
-      els.attachment.classList.add("active");
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        selectedImage = {
+          base64: dataUrl.split(",")[1],
+          mimeType: file.type,
+          name: file.name,
+          dataUrl
+        };
+        els.previewImg.src = dataUrl;
+        els.previewName.textContent = file.name;
+        els.imgPreview.style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    };
+    els.sendBtn.onclick = sendMessage;
+    els.promptInput.addEventListener("input", () => {
+      els.promptInput.style.height = "auto";
+      els.promptInput.style.height = Math.min(els.promptInput.scrollHeight, 130) + "px";
     });
-
-    els.removeFile.addEventListener("click", clearAttachment);
-
-    els.msg.addEventListener("input", () => {
-      els.msg.style.height = "auto";
-      els.msg.style.height = Math.min(els.msg.scrollHeight, 150) + "px";
-    });
-
-    els.msg.addEventListener("keydown", (e) => {
+    els.promptInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
       }
     });
 
-    els.sendBtn.addEventListener("click", sendMessage);
-
-    els.chat.addEventListener("click", async (e) => {
-      const copyBtn = e.target.closest("[data-copy]");
-      if (copyBtn) {
-        const code = copyBtn.closest(".code-card")?.querySelector("pre code")?.textContent || "";
-        try {
-          await navigator.clipboard.writeText(code);
-          copyBtn.textContent = "کپی شد";
-          setTimeout(() => (copyBtn.textContent = "کپی"), 1400);
-        } catch {}
-        return;
-      }
-
-      const retryBtn = e.target.closest("[data-retry]");
-      if (retryBtn && !activeController) {
-        const t = activeThread();
-        t.messages.pop(); // remove last AI msg
-        const lastUser = [...t.messages].reverse().find(m => m.role === "user");
-        if (lastUser) {
-          await runRequest(t, lastUser.text || "", null);
-        }
-      }
-    });
-
-    window.addEventListener("online", updateNetStatus);
-    window.addEventListener("offline", updateNetStatus);
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      els.installBtn.style.display = "block";
-    });
-
-    els.installBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      els.installBtn.style.display = "none";
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    }
-
-    updateNetStatus();
-    renderAll();
+    render();
   </script>
 </body>
 </html>
