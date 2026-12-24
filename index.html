@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<body style="font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 12px">
+  <div id="log" style="white-space:pre-wrap;border:1px solid #ccc;padding:12px;min-height:240px;margin-bottom:12px"></div>
+  <input id="msg" placeholder="پیام یا سوال کد..." style="width:100%;padding:8px;margin-bottom:8px" />
+  <input id="img" type="file" accept="image/*" />
+  <button id="send">ارسال</button>
+
+  <script>
+    const WORKER_URL = "https://YOUR-WORKER.workers.dev";
+    const history = [];
+    const log = document.getElementById("log");
+
+    const toBase64 = (file) => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+
+    document.getElementById("send").onclick = async () => {
+      const input = document.getElementById("msg");
+      const fileInput = document.getElementById("img");
+      const message = input.value.trim();
+      const file = fileInput.files[0];
+      if (!message && !file) return;
+
+      log.textContent += `\nشما: ${message || "[عکس]"}\n`;
+      const payload = { message, history };
+      if (file) {
+        payload.imageBase64 = await toBase64(file);
+        payload.mimeType = file.type || "image/jpeg";
+      }
+
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const { reply } = await res.json();
+      log.textContent += `AI:\n${reply}\n-------------------\n`;
+
+      history.push({ role: "user", parts: [{ text: message || "[عکس]" }] });
+      history.push({ role: "model", parts: [{ text: reply }] });
+      input.value = "";
+      fileInput.value = "";
+    };
+  </script>
+</body>
+</html>
